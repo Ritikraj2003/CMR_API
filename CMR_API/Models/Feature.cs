@@ -8,8 +8,8 @@ namespace CMR_API.Models
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         public string Id { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
+        public string FeatureName { get; set; }
+        public string FeatureCode { get; set; }
         [BsonRepresentation(BsonType.ObjectId)]
         public string ModuleId { get; set; }
     }

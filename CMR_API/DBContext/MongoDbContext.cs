@@ -12,6 +12,8 @@ namespace CMR_API.DBContext
         public IMongoCollection<Module> Modules { get; }
         public IMongoCollection<Feature> Features { get; }
 
+        public IMongoCollection<MasterLead> MasterLeads {  get; }
+
         // Constructor to initialize MongoDbContext with connection string and database name  
         public MongoDbContext(string connectionString, string databaseName)
         {
@@ -22,6 +24,7 @@ namespace CMR_API.DBContext
             Roles = _database.GetCollection<Role>("Roles");
             Modules = _database.GetCollection<Module>("Modules");
             Features = _database.GetCollection<Feature>("Features");
+            MasterLeads = _database.GetCollection<MasterLead>("MasterLeads");
         }
     }
 }

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using CMR_API.Interfaces;
+using CMR_API.Models.DTOs;
 using System.Threading.Tasks;
 using System.Linq;
 using System.Collections.Generic;
@@ -21,28 +22,42 @@ namespace CMR_API.Controllers
             _featureRepository = featureRepository;
         }
 
-        public class LoginRequest
-        {
-            public string Email { get; set; }
-            public string Password { get; set; }
-        }
-
         [HttpPost]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
             var users = await _userRepository.GetAllAsync();
-            var user = users.FirstOrDefault(u => u.Email == request.Email && u.Password == request.Password);
+            var user = users.FirstOrDefault(u => u.Email == loginDto.Email && u.Password == loginDto.Password);
             if (user == null)
                 return Unauthorized("Invalid credentials");
 
             var role = await _roleRepository.GetByIdAsync(user.RoleId);
-            List<Feature> features = new List<Feature>();
+            List<string> permissions = new List<string>();
+            bool isSuperAdmin = false;
+            
             if (role != null && role.FeatureIds != null && role.FeatureIds.Any())
             {
                 var allFeatures = await _featureRepository.GetAllAsync();
-                features = allFeatures.Where(f => role.FeatureIds.Contains(f.Id)).ToList();
+                var features = allFeatures.Where(f => role.FeatureIds.Contains(f.Id)).ToList();
+                permissions = features.Select(f => f.FeatureCode).ToList();
+                
+                // Check if user is Super Admin (has all permissions)
+                var totalFeatures = await _featureRepository.GetAllAsync();
+                isSuperAdmin = permissions.Count() == totalFeatures.Count();
             }
-            return Ok(new { user.Id, user.Name, user.Email, Role = role?.Name, Features = features });
+
+            var response = new LoginResponseDto
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                RoleId = user.RoleId,
+                RoleName = role?.Name,
+                Token = "dummy-token", // In production, generate JWT token here
+                Permissions = permissions,
+                IsSuperAdmin = isSuperAdmin
+            };
+
+            return Ok(response);
         }
     }
 }
